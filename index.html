@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naples 3-Day Trip • Jan 15–18, 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            terracotta: '#C85A32',
+            mediterranean: '#1D4E89',
+            lemon: '#F4C430',
+            volcanic: '#2B2D42',
+            cream: '#FAF7F2',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    #map { height: 420px; width: 100%; border-radius: 1rem; z-index: 1; }
+    @media (max-width: 640px) { #map { height: 320px; } }
+  </style>
+</head>
+<body class="bg-cream text-volcanic antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- Sticky Navigation -->
+  <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#" class="font-serif text-xl font-bold text-mediterranean flex items-center gap-2">
+          <span>🇮🇹</span>
+          <span>Napoli 2027</span>
+        </a>
+        <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-stone-700">
+          <a href="#overview" class="hover:text-terracotta transition">Overview</a>
+          <a href="#schedule" class="hover:text-terracotta transition">Schedule</a>
+          <a href="#map-section" class="hover:text-terracotta transition">Map</a>
+          <a href="#food" class="hover:text-terracotta transition">Pizza &amp; Gelato</a>
+          <a href="#budget" class="hover:text-terracotta transition">Prices</a>
+          <a href="#links" class="hover:text-terracotta transition">Bookings</a>
+        </div>
+        <!-- Mobile menu button -->
+        <button id="menu-btn" class="md:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100 focus:outline-none" aria-label="Toggle menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 px-4 py-3 space-y-2 text-sm font-medium">
+      <a href="#overview" class="block py-1.5 text-stone-700 hover:text-terracotta">Overview &amp; Flights</a>
+      <a href="#schedule" class="block py-1.5 text-stone-700 hover:text-terracotta">3-Day Schedule</a>
+      <a href="#map-section" class="block py-1.5 text-stone-700 hover:text-terracotta">Interactive Map</a>
+      <a href="#food" class="block py-1.5 text-stone-700 hover:text-terracotta">Pizza &amp; Gelato</a>
+      <a href="#budget" class="block py-1.5 text-stone-700 hover:text-terracotta">Prices &amp; Budget</a>
+      <a href="#links" class="block py-1.5 text-stone-700 hover:text-terracotta">Booking Links</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative bg-volcanic text-white overflow-hidden">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1600&q=80"
+        alt="Naples coastline and Mount Vesuvius"
+        class="w-full h-full object-cover opacity-45"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-volcanic via-volcanic/60 to-transparent"></div>
+    </div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <span class="inline-block px-3 py-1 rounded-full bg-terracotta/90 text-xs font-semibold tracking-wider uppercase mb-4">
+        15 – 18 January 2027 • 3-Day Winter Escape
+      </span>
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+        Naples, Pompeii, Herculaneum &amp; Vesuvius
+      </h1>
+      <p class="text-stone-200 text-base sm:text-lg max-w-2xl mb-8">
+        Your complete hour-by-hour itinerary from Toulouse (TLS) to Naples (NAP), staying at
+        <strong class="text-white">Napoli City Scape</strong> — packed with ancient ruins, volcanic views, authentic Neapolitan pizza, and artisan gelato.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#schedule" class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white font-semibold text-sm transition shadow-lg">
+          View Full Schedule
+        </a>
+        <a href="#budget" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white font-semibold text-sm transition">
+          See Prices &amp; Budget
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- Overview & Flight Cards -->
+    <section id="overview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">✈️</span>
+          <h2 class="font-serif text-xl font-bold text-mediterranean">Ryanair Flights</h2>
+        </div>
+        <ul class="space-y-2 text-sm text-stone-700">
+          <li><strong>Outbound (Fri 15 Jan):</strong> Depart Toulouse (TLS) at <span class="font-semibold text-volcanic">06:05</span> → Arrive Naples (NAP) around lunchtime.</li>
+          <li><strong>Return (Mon 18 Jan):</strong> Depart Naples (NAP) lunchtime/afternoon → Ryanair flight at <span class="font-semibold text-volcanic">18:25</span> to Toulouse (TLS).</li>
+          <li class="pt-1 text-xs text-stone-500">Est. fare: €60–€130 return (add €15–€30 for Priority/cabin bag).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">🏨</span>
+          <h2 class="font-serif text-xl font-bold text-mediterranean">Accommodation</h2>
+        </div>
+        <p class="text-sm text-stone-700 mb-2">
+          <strong>Napoli City Scape</strong><br />
+          Central Naples base — ideal for walking to the historic center, pizzerias, and catching the Circumvesuviana train from Napoli Centrale / Garibaldi.
+        </p>
+        <p class="text-xs text-stone-500">
+          Airport transfer: <strong>Alibus</strong> shuttle (€5/person, ~20–25 min to Piazza Garibaldi).
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="text-2xl">🧥</span>
+          <h2 class="font-serif text-xl font-bold text-mediterranean">January Tips</h2>
+        </div>
+        <ul class="space-y-1.5 text-sm text-stone-700">
+          <li><strong>Weather:</strong> 8°C–14°C in Naples; <strong>0°C–5°C</strong> &amp; windy at Vesuvius crater. Bring layers &amp; a windproof jacket.</li>
+          <li><strong>Crowds:</strong> Low winter crowds at Pompeii &amp; Herculaneum!</li>
+          <li><strong>Daylight:</strong> Sunset is ~17:00, so start ruins early.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3-Day Schedule -->
+    <section id="schedule" class="space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-3xl font-bold text-volcanic">3-Day Complete Schedule</h2>
+          <p class="text-stone-600 text-sm mt-1">Click a day tab or scroll through the full Friday–Monday plan.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="day-filters">
+          <button data-day="all" class="day-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-mediterranean text-white transition">All Days</button>
+          <button data-day="day1" class="day-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Fri 15</button>
+          <button data-day="day2" class="day-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Sat 16</button>
+          <button data-day="day3" class="day-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Sun 17</button>
+          <button data-day="day4" class="day-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 transition">Mon 18</button>
+        </div>
+      </div>
+
+      <!-- Day 1: Friday 15 Jan -->
+      <article data-day-card="day1" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+          <div class="lg:col-span-1 relative min-h-[220px]">
+            <img
+              src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=900&q=80"
+              alt="Authentic Neapolitan Pizza"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute top-4 left-4 bg-volcanic/85 text-white px-3 py-1 rounded-lg text-xs font-semibold">
+              DAY 1 • FRI 15 JAN
+            </div>
+          </div>
+          <div class="lg:col-span-2 p-6 sm:p-8 space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-mediterranean">Arrival, Napoli City Scape &amp; Historic Center</h3>
+            <div class="space-y-3 text-sm text-stone-700">
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">06:05</span>
+                <span><strong>Fly from Toulouse (TLS):</strong> Early Ryanair departure.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">~12:00</span>
+                <span><strong>Arrive in Naples (NAP):</strong> Take the <strong>Alibus</strong> (€5) to Piazza Garibaldi / city center and drop bags at <strong>Napoli City Scape</strong>.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">13:30</span>
+                <span><strong>First Neapolitan Pizza:</strong> Head to <em>L'Antica Pizzeria da Michele</em> or <em>Pizzeria Di Matteo</em> for a classic Margherita (€5–€8).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">15:00</span>
+                <span><strong>Spaccanapoli &amp; Duomo Walk:</strong> Stroll Via dei Tribunali, Naples Cathedral (free), and Galleria Umberto I.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">17:00</span>
+                <span><strong>Gelato Stop:</strong> <em>Casa Infante</em> or <em>Fantasia Gelati</em> (€3–€4.50).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">19:30</span>
+                <span><strong>Dinner:</strong> Traditional trattoria in the historic center (€15–€25/person) + early rest after the 06:05 flight.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 2: Saturday 16 Jan -->
+      <article data-day-card="day2" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+          <div class="lg:col-span-1 relative min-h-[220px]">
+            <img
+              src="https://images.unsplash.com/photo-1555992336-03a23c7b20ee?auto=format&fit=crop&w=900&q=80"
+              alt="Pompeii ruins with Mount Vesuvius in background"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute top-4 left-4 bg-volcanic/85 text-white px-3 py-1 rounded-lg text-xs font-semibold">
+              DAY 2 • SAT 16 JAN
+            </div>
+          </div>
+          <div class="lg:col-span-2 p-6 sm:p-8 space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-mediterranean">Pompeii &amp; Mount Vesuvius</h3>
+            <div class="space-y-3 text-sm text-stone-700">
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">08:15</span>
+                <span><strong>Train to Pompeii:</strong> Circumvesuviana from Napoli Garibaldi to <em>Pompei Scavi – Villa dei Misteri</em> (€3.30, ~35 min).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">09:00</span>
+                <span><strong>Explore Pompeii:</strong> Forum, Amphitheatre, House of the Faun, Villa of the Mysteries (€18–€22 entry; audio guide €8).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">12:45</span>
+                <span><strong>Quick Lunch:</strong> Panino or pizza al taglio near Pompei Scavi station (€8–€12).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">13:30</span>
+                <span><strong>Mount Vesuvius:</strong> Bus/shuttle from Pompeii (or Ercolano) up to 1,000m (€10–€22 shuttle) + <strong>Gran Cono crater</strong> hike (€11.60 online ticket — <em>book in advance; check winter weather</em>).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">17:30</span>
+                <span><strong>Return to Naples:</strong> Train back to Napoli Garibaldi.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">20:00</span>
+                <span><strong>Pizza &amp; Gelato Night:</strong> <em>Gino e Toto Sorbillo</em> (Via dei Tribunali, €8–€12) followed by <em>Gay-Odin</em> artisanal chocolate &amp; gelato (€3.50–€5).</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 3: Sunday 17 Jan -->
+      <article data-day-card="day3" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+          <div class="lg:col-span-1 relative min-h-[220px]">
+            <img
+              src="https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=900&q=80"
+              alt="Herculaneum and Bay of Naples"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute top-4 left-4 bg-volcanic/85 text-white px-3 py-1 rounded-lg text-xs font-semibold">
+              DAY 3 • SUN 17 JAN
+            </div>
+          </div>
+          <div class="lg:col-span-2 p-6 sm:p-8 space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-mediterranean">Herculaneum, Seafront &amp; Vomero Views</h3>
+            <div class="space-y-3 text-sm text-stone-700">
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">09:00</span>
+                <span><strong>Train to Herculaneum:</strong> Circumvesuviana from Napoli Garibaldi to <em>Ercolano Scavi</em> (€2.40, ~20 min), 10-min walk down to the ruins.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">09:30</span>
+                <span><strong>Herculaneum (Ercolano):</strong> Incredibly preserved 2-story houses, mosaics, and boat sheds (€13–€16 entry).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">13:00</span>
+                <span><strong>Lunch in Naples:</strong> Return to Naples for <em>Pizzeria Starita</em> (try the famous fried/baked Montanara pizza, €9–€14).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">15:00</span>
+                <span><strong>Lungomare &amp; Castel dell'Ovo:</strong> Sunset walk along the Bay of Naples with Vesuvius across the water.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">17:00</span>
+                <span><strong>Gelato on the Waterfront:</strong> <em>Chalet Ciro</em> or <em>Bilancione</em> (€3.50–€5).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">19:30</span>
+                <span><strong>Farewell Dinner:</strong> Seafood pasta or Neapolitan ragù in Chiaia / Quartieri Spagnoli (€20–€30/person).</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 4: Monday 18 Jan -->
+      <article data-day-card="day4" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+          <div class="lg:col-span-1 relative min-h-[220px]">
+            <img
+              src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+              alt="Italian espresso and pastry"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute top-4 left-4 bg-volcanic/85 text-white px-3 py-1 rounded-lg text-xs font-semibold">
+              DAY 4 • MON 18 JAN
+            </div>
+          </div>
+          <div class="lg:col-span-2 p-6 sm:p-8 space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-mediterranean">Morning Pastries, Shopping &amp; Flight Home</h3>
+            <div class="space-y-3 text-sm text-stone-700">
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">09:00</span>
+                <span><strong>Breakfast:</strong> Espresso &amp; warm <em>Sfogliatella</em> at <em>Pintauro</em> or <em>Attanasio</em> (€3–€5).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">10:30</span>
+                <span><strong>Via Toledo &amp; Piazza del Plebiscito:</strong> Last-minute souvenirs, limoncello, and coffee beans.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">12:30</span>
+                <span><strong>Final Lunch &amp; Gelato:</strong> Grab a quick pizza portafoglio (folded street pizza, €3–€4) &amp; one last gelato (€3.50).</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">14:30</span>
+                <span><strong>Head to Airport (NAP):</strong> Pick up bags at Napoli City Scape and take the <strong>Alibus</strong> (€5) to Naples Airport.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-semibold text-terracotta w-20 shrink-0">18:25</span>
+                <span><strong>Ryanair Flight Home:</strong> Depart Naples (NAP) to Toulouse (TLS).</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Interactive Map -->
+    <section id="map-section" class="space-y-4">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-volcanic">Interactive Trip Map</h2>
+        <p class="text-stone-600 text-sm mt-1">Tap any pin for details, prices, and Google Maps directions.</p>
+      </div>
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-stone-200">
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <!-- Pizza & Gelato Guide -->
+    <section id="food" class="space-y-6">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-volcanic">Must-Eat Pizza &amp; Gelato</h2>
+        <p class="text-stone-600 text-sm mt-1">Hand-picked spots with typical prices.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Pizza</span>
+            <h3 class="font-serif text-lg font-bold mt-1">L'Antica Pizzeria da Michele</h3>
+            <p class="text-xs text-stone-600 mt-2">Iconic 1870 pizzeria serving only Margherita &amp; Marinara.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold">
+            <span class="text-mediterranean">€5 – €8</span>
+            <a href="https://maps.google.com/?q=L'Antica+Pizzeria+da+Michele+Naples" target="_blank" class="text-terracotta hover:underline">Maps →</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Pizza</span>
+            <h3 class="font-serif text-lg font-bold mt-1">Gino e Toto Sorbillo</h3>
+            <p class="text-xs text-stone-600 mt-2">Famous Via dei Tribunali spot with giant, airy crusts.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold">
+            <span class="text-mediterranean">€8 – €13</span>
+            <a href="https://maps.google.com/?q=Gino+e+Toto+Sorbillo+Naples" target="_blank" class="text-terracotta hover:underline">Maps →</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-lemon">Gelato</span>
+            <h3 class="font-serif text-lg font-bold mt-1">Casa Infante</h3>
+            <p class="text-xs text-stone-600 mt-2">Creamy artisanal gelato — try Pistacchio &amp; Tarallo.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold">
+            <span class="text-mediterranean">€3 – €4.50</span>
+            <a href="https://maps.google.com/?q=Casa+Infante+Naples" target="_blank" class="text-terracotta hover:underline">Maps →</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-lemon">Gelato</span>
+            <h3 class="font-serif text-lg font-bold mt-1">Gay-Odin</h3>
+            <p class="text-xs text-stone-600 mt-2">Historic 1894 chocolatier with rich chocolate gelato.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold">
+            <span class="text-mediterranean">€3.50 – €5</span>
+            <a href="https://maps.google.com/?q=Gay-Odin+Naples" target="_blank" class="text-terracotta hover:underline">Maps →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prices & Budget Table -->
+    <section id="budget" class="space-y-4">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-volcanic">Prices &amp; Estimated Budget (Per Person)</h2>
+        <p class="text-stone-600 text-sm mt-1">All key transport, ticket, and food costs for 15–18 Jan 2027.</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase text-xs">
+            <tr>
+              <th class="px-6 py-3.5">Item</th>
+              <th class="px-6 py-3.5">Details</th>
+              <th class="px-6 py-3.5 text-right">Est. Price</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100 text-stone-700">
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Ryanair Flights (TLS ↔ NAP)</td>
+              <td class="px-6 py-3.5">Fri 06:05 out / Mon 18:25 return</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€60 – €130</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Alibus Airport Shuttle</td>
+              <td class="px-6 py-3.5">Round-trip (€5 each way)</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€10</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Circumvesuviana Trains</td>
+              <td class="px-6 py-3.5">Pompeii (€3.30×2) + Herculaneum (€2.40×2)</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€11.40</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Pompeii Archaeological Park</td>
+              <td class="px-6 py-3.5">Standard adult entry</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€18 – €22</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Mount Vesuvius Crater + Shuttle</td>
+              <td class="px-6 py-3.5">Gran Cono ticket (€11.60) + bus (€10–€22)</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€22 – €34</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Herculaneum (Ercolano)</td>
+              <td class="px-6 py-3.5">Standard adult entry</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€13 – €16</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-3.5 font-medium">Pizza, Gelato &amp; Meals (3.5 days)</td>
+              <td class="px-6 py-3.5">4 pizzas, daily gelato, coffee &amp; dinners</td>
+              <td class="px-6 py-3.5 text-right font-semibold">€95 – €140</td>
+            </tr>
+            <tr class="bg-stone-50 font-bold text-volcanic">
+              <td class="px-6 py-4">Total Estimated (excl. hotel)</td>
+              <td class="px-6 py-4 text-xs font-normal text-stone-500">Napoli City Scape booked separately</td>
+              <td class="px-6 py-4 text-right text-terracotta">€230 – €363</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Official Website Recommendations -->
+    <section id="links" class="space-y-4">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-volcanic">Recommended Official Websites</h2>
+        <p class="text-stone-600 text-sm mt-1">Book tickets directly to avoid third-party markups.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+        <a href="https://www.ryanair.com" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">Ryanair</div>
+            <div class="text-xs text-stone-500">Flights TLS ↔ NAP</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+        <a href="https://pompeiisites.org/en/" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">Parco Archeologico di Pompei</div>
+            <div class="text-xs text-stone-500">Official Pompeii tickets &amp; hours</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+        <a href="https://ercolano.beniculturali.it/en/" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">Parco Archeologico di Ercolano</div>
+            <div class="text-xs text-stone-500">Official Herculaneum tickets</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+        <a href="https://www.parconazionaledelvesuvio.it/en/" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">Parco Nazionale del Vesuvio</div>
+            <div class="text-xs text-stone-500">Crater tickets &amp; weather alerts</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+        <a href="https://www.anm.it" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">ANM Alibus</div>
+            <div class="text-xs text-stone-500">Naples Airport ↔ City Center</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+        <a href="https://www.eavsrl.it" target="_blank" class="p-4 bg-white rounded-xl border border-stone-200 hover:border-terracotta transition flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-volcanic">EAV Circumvesuviana</div>
+            <div class="text-xs text-stone-500">Trains to Pompeii &amp; Ercolano</div>
+          </div>
+          <span class="text-terracotta font-bold">↗</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-volcanic text-stone-300 py-8 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <p>Naples 3-Day Itinerary • 15–18 January 2027 • Toulouse (TLS) ↔ Naples (NAP)</p>
+      <p>Buon viaggio! 🍕🌋🍨</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // Day filter buttons
+    const dayBtns = document.querySelectorAll('.day-btn');
+    const dayCards = document.querySelectorAll('[data-day-card]');
+    dayBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dayBtns.forEach(b => {
+          b.classList.remove('bg-mediterranean', 'text-white');
+          b.classList.add('bg-white', 'border', 'border-stone-300', 'text-stone-700');
+        });
+        btn.classList.add('bg-mediterranean', 'text-white');
+        btn.classList.remove('bg-white', 'border', 'border-stone-300', 'text-stone-700');
+
+        const selected = btn.dataset.day;
+        dayCards.forEach(card => {
+          card.style.display = (selected === 'all' || card.dataset.dayCard === selected) ? '' : 'none';
+        });
+      });
+    });
+
+    // Leaflet Interactive Map
+    const map = L.map('map').setView([40.815, 14.33], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const spots = [
+      { name: 'Napoli City Scape (Base)', coords: [40.8518, 14.2681], desc: 'Central Naples accommodation • Alibus €5 from NAP' },
+      { name: 'Naples Airport (NAP)', coords: [40.8860, 14.2908], desc: 'Ryanair TLS ↔ NAP • Alibus €5' },
+      { name: 'Pompeii Ruins', coords: [40.7462, 14.4989], desc: 'Circumvesuviana €3.30 • Entry €18–€22' },
+      { name: 'Mount Vesuvius Crater', coords: [40.8224, 14.4289], desc: 'Crater €11.60 + Shuttle €10–€22' },
+      { name: 'Herculaneum (Ercolano)', coords: [40.8059, 14.3474], desc: 'Circumvesuviana €2.40 • Entry €13–€16' },
+      { name: "L'Antica Pizzeria da Michele", coords: [40.8498, 14.2633], desc: 'Classic Margherita €5–€8' },
+      { name: 'Gino e Toto Sorbillo', coords: [40.8505, 14.2554], desc: 'Via dei Tribunali • €8–€13' },
+      { name: 'Casa Infante Gelato', coords: [40.8419, 14.2491], desc: 'Artisanal Gelato • €3–€4.50' }
+    ];
+
+    spots.forEach(s => {
+      L.marker(s.coords).addTo(map)
+        .bindPopup(`<strong>${s.name}</strong><br/><span style="font-size:12px">${s.desc}</span>`);
+    });
+  </script>
+</body>
+</html>
