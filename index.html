@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naples 3-Day Trip • Jan 15–18, 2027</title>
+  <title>Happy Birthday Sandra! • Sandra &amp; Phil's Naples Trip</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -19,11 +19,11 @@
             serif: ['Playfair Display', 'serif'],
           },
           colors: {
-            terracotta: '#C85A32',
-            mediterranean: '#1D4E89',
-            lemon: '#F4C430',
-            volcanic: '#2B2D42',
-            cream: '#FAF7F2',
+            terracotta: '#CE2B37',
+            mediterranean: '#009246',
+            lemon: '#009246',
+            volcanic: '#1F2937',
+            cream: '#F9FAFB',
           }
         }
       }
@@ -37,12 +37,17 @@
 <body class="bg-cream text-volcanic antialiased selection:bg-terracotta selection:text-white">
 
   <!-- Sticky Navigation -->
-  <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+  <div class="h-1.5 w-full flex">
+    <div class="w-1/3 bg-[#009246]"></div>
+    <div class="w-1/3 bg-white"></div>
+    <div class="w-1/3 bg-[#CE2B37]"></div>
+  </div>
+  <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        <a href="#" class="font-serif text-xl font-bold text-mediterranean flex items-center gap-2">
+        <a href="#" class="font-serif text-lg sm:text-xl font-bold text-mediterranean flex items-center gap-2">
           <span>🇮🇹</span>
-          <span>Napoli 2027</span>
+          <span>Sandra &amp; Phil • Napoli</span>
         </a>
         <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-stone-700">
           <a href="#overview" class="hover:text-terracotta transition">Overview</a>
@@ -82,15 +87,20 @@
       <div class="absolute inset-0 bg-gradient-to-t from-volcanic via-volcanic/60 to-transparent"></div>
     </div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-      <span class="inline-block px-3 py-1 rounded-full bg-terracotta/90 text-xs font-semibold tracking-wider uppercase mb-4">
-        15 – 18 January 2027 • 3-Day Winter Escape
-      </span>
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-terracotta text-xs font-bold tracking-wider uppercase shadow">
+          🎂 Happy Birthday Sandra!
+        </span>
+        <span class="inline-block px-3 py-1 rounded-full bg-mediterranean text-xs font-semibold tracking-wider uppercase">
+          15 – 18 January 2027 • Sandra &amp; Phil
+        </span>
+      </div>
       <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
-        Naples, Pompeii, Herculaneum &amp; Vesuvius
+        Happy Birthday, Sandra! 🇮🇹
       </h1>
       <p class="text-stone-200 text-base sm:text-lg max-w-2xl mb-8">
-        Your complete hour-by-hour itinerary from Toulouse (TLS) to Naples (NAP), staying at
-        <strong class="text-white">Napoli City Scape</strong> — packed with ancient ruins, volcanic views, authentic Neapolitan pizza, and artisan gelato.
+        A special birthday trip for <strong class="text-white">Sandra &amp; Phil</strong> from Toulouse (TLS) to Naples (NAP), staying at
+        <strong class="text-white">Napoli City Scape</strong> — packed with Pompeii, Herculaneum, Mount Vesuvius, authentic Neapolitan pizza, and artisan gelato.
       </p>
       <div class="flex flex-wrap gap-3">
         <a href="#schedule" class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white font-semibold text-sm transition shadow-lg">
@@ -523,8 +533,13 @@
   </main>
 
   <footer class="bg-volcanic text-stone-300 py-8 mt-12">
+    <div class="h-1 w-full flex mb-6">
+      <div class="w-1/3 bg-[#009246]"></div>
+      <div class="w-1/3 bg-white"></div>
+      <div class="w-1/3 bg-[#CE2B37]"></div>
+    </div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <p>Naples 3-Day Itinerary • 15–18 January 2027 • Toulouse (TLS) ↔ Naples (NAP)</p>
+      <p>🎂 Happy Birthday Sandra! • Sandra &amp; Phil's Naples Trip • 15–18 January 2027</p>
       <p>Buon viaggio! 🍕🌋🍨</p>
     </div>
   </footer>
